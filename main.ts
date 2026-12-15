@@ -78,6 +78,8 @@ const root: PathNode = { name: '', col: -1, kids: new Map() };
 function walk(obj: Record<string, unknown>, node: PathNode): void {
   const keys = Object.keys(obj);
   const kids = node.kids as Map<string, PathNode>;
+  const cols = pairCols;
+  const vals = pairVals;
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i];
     const value = obj[key];
@@ -100,8 +102,8 @@ function walk(obj: Record<string, unknown>, node: PathNode): void {
           kid.col = existing;
         }
       }
-      pairCols.push(kid.col);
-      pairVals.push(
+      cols.push(kid.col);
+      vals.push(
         value === null ? ''
         : typeof value === 'string' ? escapeCell(value)
         : typeof value === 'object' ? escapeCell(JSON.stringify(value))
@@ -136,6 +138,11 @@ if (avgLeaves * 3 < ncols) {
     const a = rowStarts[r];
     const b = rowStarts[r + 1];
     if (a === b) { lines[r + 1] = emptyRow; continue; }
+    if (b - a === 1) {
+      const c = pairCols[a];
+      lines[r + 1] = commas.slice(0, c) + pairVals[a] + commas.slice(0, ncols - 1 - c);
+      continue;
+    }
     // Insertion sort this row's leaves by column; rows are short.
     for (let i = a + 1; i < b; i++) {
       const c = pairCols[i];
